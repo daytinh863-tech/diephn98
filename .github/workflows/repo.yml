@@ -1,0 +1,24 @@
+name: repo
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update && sudo apt-get install -y dpkg-dev
+          mkdir -p debs site
+          cp -r debs site/
+          cd site
+          dpkg-scanpackages -m debs > Packages
+          gzip -kf Packages
+          printf 'Origin: My Repo\nLabel: My Repo\nSuite: stable\nCodename: ios\nArchitectures: iphoneos-arm iphoneos-arm64 iphoneos-arm64e\nComponents: main\nDescription: My Repo\n' > Release
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
