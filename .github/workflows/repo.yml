@@ -12,9 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update && sudo apt-get install -y dpkg-dev
-          mkdir -p debs site
-          cp -r debs site/
+          mkdir -p site/debs
+          find . -name '*.deb' -not -path './site/*' -exec cp {} site/debs/ \;
           cd site
+          ls debs/*.deb
           dpkg-scanpackages -m debs > Packages
           gzip -kf Packages
           printf 'Origin: My Repo\nLabel: My Repo\nSuite: stable\nCodename: ios\nArchitectures: iphoneos-arm iphoneos-arm64 iphoneos-arm64e\nComponents: main\nDescription: My Repo\n' > Release
